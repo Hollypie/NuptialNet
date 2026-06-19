@@ -1,4 +1,14 @@
-﻿@inherits LayoutComponentBase
+﻿<AuthorizeView>
+    <Authorized>
+        <span>Hi, @context.User.Identity?.Name!</span>
+        <form method="post" action="/logout">
+            <button type="submit">Log out</button>
+        </form>
+    </Authorized>
+    <NotAuthorized>
+        <a href="/login">Log in with Google</a>
+    </NotAuthorized>
+</AuthorizeView>
 
 <div class="page">
     <div class="sidebar">
