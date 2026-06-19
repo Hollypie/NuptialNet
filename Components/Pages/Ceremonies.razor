@@ -1,0 +1,52 @@
+@page "/ceremonies"
+@using NuptialNet.Models
+@using NuptialNet.Data
+@inject ApplicationDbContext Db
+
+<h3>Ceremonies</h3>
+
+@if (ceremonies is null)
+{
+    <p>Loading...</p>
+}
+else if (!ceremonies.Any())
+{
+    <p>No ceremonies found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Couple</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in ceremonies)
+            {
+                <tr>
+                    <td>@c.ApplicantOneName & @c.ApplicantTwoName</td>
+                    <td>@c.CeremonyDateTime.ToString("g")</td>
+                    <td>@c.CeremonyType</td>
+                    <td>@c.Country</td>
+                    <td>@c.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Ceremony>? ceremonies;
+
+    protected override void OnInitialized()
+    {
+        ceremonies = Db.Ceremonies
+            .OrderBy(x => x.CeremonyDateTime)
+            .ToList();
+    }
+}

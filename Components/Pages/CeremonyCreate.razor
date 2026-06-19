@@ -1,0 +1,39 @@
+@page "/ceremony/create"
+@using NuptialNet.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject NuptialNet.Data.ApplicationDbContext Db
+
+<h3>Create Ceremony</h3>
+
+<EditForm Model="@ceremony" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+
+    <div>
+        <label>Applicant One</label>
+        <InputText @bind-Value="ceremony.ApplicantOneName" />
+    </div>
+
+    <div>
+        <label>Applicant Two</label>
+        <InputText @bind-Value="ceremony.ApplicantTwoName" />
+    </div>
+
+    <div>
+        <label>Date</label>
+        <InputDate @bind-Value="ceremony.CeremonyDateTime" />
+    </div>
+
+    <button type="submit">Save</button>
+</EditForm>
+
+@code {
+    private Ceremony ceremony = new();
+
+    private async Task Save()
+    {
+        Db.Ceremonies.Add(ceremony);
+        await Db.SaveChangesAsync();
+
+        ceremony = new Ceremony();
+    }
+}

@@ -1,0 +1,187 @@
+@page "/invoice/create"
+@rendermode InteractiveServer
+
+@using NuptialNet.Models
+@using NuptialNet.Services
+@inject InvoicePdfService PdfService
+@inject IJSRuntime JS
+
+<PageTitle>Create Invoice</PageTitle>
+
+<h3>Create Invoice</h3>
+
+<EditForm Model="@invoice" FormName="InvoiceCreateForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <!-- ===================== -->
+    <!-- INVOICE HEADER -->
+    <!-- ===================== -->
+    <div class="border p-3 mb-3">
+
+        <div class="mb-2">
+            <label>Invoice Number</label>
+            <InputText class="form-control" @bind-Value="invoice.InvoiceNumber" />
+        </div>
+
+        <div class="mb-2">
+            <label>Date Issued</label>
+            <InputDate class="form-control" @bind-Value="invoice.DateIssued" />
+        </div>
+
+        <div class="mb-2">
+            <label>Client Company</label>
+            <InputText class="form-control" @bind-Value="invoice.ClientCompany" />
+        </div>
+
+        <div class="mb-2">
+            <label>Client Contact Name</label>
+            <InputText class="form-control" @bind-Value="invoice.ClientContactName" />
+        </div>
+
+        <div class="mb-2">
+            <label>Client Company ID</label>
+            <InputText class="form-control" @bind-Value="invoice.ClientCompanyId" />
+        </div>
+
+    </div>
+
+    <!-- ===================== -->
+    <!-- CEREMONIES -->
+    <!-- ===================== -->
+    <h5>Ceremonies</h5>
+
+    <button type="button" class="btn btn-success mb-3" @onclick="AddCeremony">
+        + Add Ceremony
+    </button>
+
+    @foreach (var ceremony in invoice.Ceremonies)
+    {
+        <div class="border p-3 mb-3">
+
+            <div class="mb-2">
+                <label>Couple Names</label>
+                <InputText class="form-control" @bind-Value="ceremony.CoupleNames" />
+            </div>
+
+            <div class="mb-2">
+                <label>Ceremony Date & Time</label>
+                <input type="datetime-local" class="form-control" @bind="ceremony.CeremonyDateTime" />
+            </div>
+
+            <!-- ===================== -->
+            <!-- ITEMS -->
+            <!-- ===================== -->
+            <h6>Services</h6>
+
+            @foreach (var item in ceremony.Items)
+            {
+                <div class="border p-2 mb-2">
+
+                    <div class="mb-1">
+                        <label>Description</label>
+                        <InputText class="form-control" @bind-Value="item.Description" />
+                    </div>
+
+                    <div class="mb-1">
+                        <label>Quantity</label>
+                        <InputNumber class="form-control" @bind-Value="item.Quantity" />
+                    </div>
+
+                    <div class="mb-1">
+                        <label>Rate</label>
+                        <InputNumber class="form-control" @bind-Value="item.Rate" />
+                    </div>
+
+                </div>
+            }
+
+            <button type="button" class="btn btn-sm btn-secondary" @onclick="() => AddItem(ceremony)">
+                + Add Service
+            </button>
+
+        </div>
+    }
+
+    <!-- ===================== -->
+    <!-- TOTAL -->
+    <!-- ===================== -->
+    <div class="border p-3 mb-3">
+        <h5>Total Due: $@invoice.Total</h5>
+    </div>
+
+    <!-- ===================== -->
+    <!-- DOWNLOAD PDF -->
+    <!-- ===================== -->
+    <button type="button" class="btn btn-info" @onclick="DownloadPdf">
+        Download PDF
+    </button>
+
+</EditForm>
+
+@code {
+
+    private Invoice invoice = new()
+    {
+        InvoiceNumber = "044",
+        DateIssued = DateTime.Today,
+        Ceremonies = new List<CeremonyInvoiceGroup>
+    {
+        new CeremonyInvoiceGroup
+        {
+            CoupleNames = "Jack Smith & Mary Rogers",
+            CeremonyDateTime = new DateTime(2026, 5, 22, 10, 0, 0),
+            Items = new List<InvoiceItem>
+            {
+                new InvoiceItem
+                {
+                    Description = "Marriage Ceremony Officiating",
+                    Quantity = 1,
+                    Rate = 55
+                }
+            }
+        }
+    }
+    };
+
+    private void AddItem(CeremonyInvoiceGroup ceremony)
+    {
+        ceremony.Items.Add(new InvoiceItem
+        {
+            Description = "",
+            Quantity = 1,
+            Rate = 0
+        });
+    }
+
+    private void HandleValidSubmit()
+    {
+        // Next step:
+        // 1. Save invoice
+        // 2. Generate PDF
+        // 3. Mark as Draft/Sent
+    }
+
+    private void AddCeremony()
+    {
+        invoice.Ceremonies.Add(new CeremonyInvoiceGroup
+        {
+            CoupleNames = "",
+            CeremonyDateTime = DateTime.Now,
+            Items = new List<InvoiceItem>()
+        });
+    }
+
+    private async Task DownloadPdf()
+    {
+        var pdfBytes = PdfService.GeneratePdf(invoice);
+
+        var base64 = Convert.ToBase64String(pdfBytes);
+
+        await JS.InvokeVoidAsync(
+            "downloadFile",
+            $"Invoice_{invoice.InvoiceNumber}.pdf",
+            base64);
+    }
+
+}
